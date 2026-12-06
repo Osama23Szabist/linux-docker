@@ -1,0 +1,41 @@
+
+services:
+  ubuntu:
+    image: ubuntu:24.04
+    container_name: ubuntu-linux-lab
+    hostname: ubuntu-lab
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+
+    ports:
+      - "2223:22"
+
+    volumes:
+      - ubuntu_data:/home
+
+    command: >
+      bash -c "
+      apt-get update &&
+      DEBIAN_FRONTEND=noninteractive apt-get install -y
+      openssh-server
+      sudo
+      nano
+      vim
+      git
+      curl
+      wget
+      iputils-ping
+      net-tools
+      iproute2
+      less
+      procps &&
+      mkdir -p /run/sshd &&
+      echo 'root:ChangeThisPassword123!' | chpasswd &&
+      echo 'PermitRootLogin yes' >> /etc/ssh/sshd_config &&
+      /usr/sbin/sshd &&
+      tail -f /dev/null
+      "
+
+volumes:
+  ubuntu_data:
